@@ -9,7 +9,9 @@ import {
   LogOut, 
   User,
   Menu,
-  X
+  X,
+  Target,
+  Trophy
 } from 'lucide-react'
 import { useState } from 'react'
 
@@ -18,6 +20,8 @@ const navItems = [
   { path: '/exercises', label: '运动项目', icon: Dumbbell },
   { path: '/plans', label: '训练计划', icon: Calendar },
   { path: '/records', label: '训练记录', icon: ClipboardList },
+  { path: '/goals', label: '我的目标', icon: Target },
+  { path: '/achievements', label: '成就墙', icon: Trophy },
 ]
 
 const Layout: React.FC = () => {

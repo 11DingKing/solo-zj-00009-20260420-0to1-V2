@@ -1,7 +1,27 @@
-from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, Numeric, Text, DateTime, UniqueConstraint
+from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, Numeric, Text, DateTime, UniqueConstraint, Date
 from sqlalchemy.orm import relationship
 from datetime import datetime, timezone
 from .database import Base
+import enum
+
+
+class GoalType(str, enum.Enum):
+    WEEKLY_COUNT = "weekly_count"
+    MONTHLY_DURATION = "monthly_duration"
+    CONSECUTIVE_DAYS = "consecutive_days"
+
+
+class GoalStatus(str, enum.Enum):
+    IN_PROGRESS = "in_progress"
+    COMPLETED = "completed"
+    EXPIRED = "expired"
+
+
+class AchievementType(str, enum.Enum):
+    CONSECUTIVE_DAYS = "consecutive_days"
+    TOTAL_DURATION = "total_duration"
+    COMPLETED_GOALS = "completed_goals"
+    TOTAL_RECORDS = "total_records"
 
 
 class User(Base):
@@ -17,6 +37,8 @@ class User(Base):
     exercises = relationship("Exercise", back_populates="user")
     weekly_plans = relationship("WeeklyPlan", back_populates="user")
     training_records = relationship("TrainingRecord", back_populates="user")
+    goals = relationship("Goal", back_populates="user")
+    user_achievements = relationship("UserAchievement", back_populates="user")
 
 
 class Exercise(Base):
@@ -100,3 +122,47 @@ class TrainingRecord(Base):
     user = relationship("User", back_populates="training_records")
     plan_day_exercise = relationship("PlanDayExercise", back_populates="training_records")
     exercise = relationship("Exercise", back_populates="training_records")
+
+
+class Goal(Base):
+    __tablename__ = "goals"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    goal_type = Column(String(20), nullable=False)
+    target_value = Column(Integer, nullable=False)
+    current_progress = Column(Integer, default=0)
+    start_date = Column(Date, nullable=False)
+    end_date = Column(Date, nullable=False)
+    status = Column(String(20), default=GoalStatus.IN_PROGRESS.value)
+    completed_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    updated_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+
+    user = relationship("User", back_populates="goals")
+
+
+class Achievement(Base):
+    __tablename__ = "achievements"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(100), nullable=False)
+    description = Column(String(255), nullable=False)
+    achievement_type = Column(String(20), nullable=False)
+    requirement_value = Column(Integer, nullable=False)
+    icon_key = Column(String(50), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
+    user_achievements = relationship("UserAchievement", back_populates="achievement")
+
+
+class UserAchievement(Base):
+    __tablename__ = "user_achievements"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    achievement_id = Column(Integer, ForeignKey("achievements.id"), nullable=False)
+    unlocked_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
+    user = relationship("User", back_populates="user_achievements")
+    achievement = relationship("Achievement", back_populates="user_achievements")

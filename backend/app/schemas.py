@@ -187,3 +187,68 @@ class DashboardStats(StatsBase):
     monthly_total_duration: int
     daily_frequency: DailyFrequencyResponse
     category_duration: CategoryDurationResponse
+
+
+class GoalBase(BaseModel):
+    goal_type: str
+    target_value: int
+    start_date: date
+    end_date: date
+
+
+class GoalCreate(GoalBase):
+    pass
+
+
+class GoalResponse(GoalBase):
+    id: int
+    user_id: int
+    current_progress: int
+    status: str
+    completed_at: Optional[datetime] = None
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class AchievementBase(BaseModel):
+    name: str
+    description: str
+    achievement_type: str
+    requirement_value: int
+    icon_key: str
+
+
+class AchievementResponse(AchievementBase):
+    id: int
+    created_at: datetime
+    is_unlocked: bool = False
+    unlocked_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class UserAchievementResponse(BaseModel):
+    id: int
+    achievement_id: int
+    unlocked_at: datetime
+    achievement: AchievementResponse
+
+    class Config:
+        from_attributes = True
+
+
+class GoalProgressItem(BaseModel):
+    goal_id: int
+    goal_type: str
+    target_value: int
+    current_progress: int
+    progress_percentage: float
+
+
+class WeeklyGoalProgress(BaseModel):
+    in_progress_goals: List[GoalProgressItem]
+    total_progress_percentage: float

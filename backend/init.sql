@@ -119,3 +119,64 @@ INSERT INTO exercises (name, category, unit, is_system) VALUES
 ('普拉提', 'flexibility', 'minutes', TRUE),
 ('太极', 'flexibility', 'minutes', TRUE),
 ('泡沫轴放松', 'flexibility', 'minutes', TRUE);
+
+-- 创建目标表
+CREATE TABLE IF NOT EXISTS goals (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    goal_type VARCHAR(20) NOT NULL,
+    target_value INTEGER NOT NULL,
+    current_progress INTEGER DEFAULT 0,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    status VARCHAR(20) DEFAULT 'in_progress',
+    completed_at TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- 创建成就表
+CREATE TABLE IF NOT EXISTS achievements (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    description VARCHAR(255) NOT NULL,
+    achievement_type VARCHAR(20) NOT NULL,
+    requirement_value INTEGER NOT NULL,
+    icon_key VARCHAR(50) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 创建用户成就关联表
+CREATE TABLE IF NOT EXISTS user_achievements (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    achievement_id INTEGER NOT NULL,
+    unlocked_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (achievement_id) REFERENCES achievements(id) ON DELETE CASCADE,
+    UNIQUE(user_id, achievement_id)
+);
+
+-- 创建索引
+CREATE INDEX IF NOT EXISTS idx_goals_user_id ON goals(user_id);
+CREATE INDEX IF NOT EXISTS idx_goals_status ON goals(status);
+CREATE INDEX IF NOT EXISTS idx_goals_end_date ON goals(end_date);
+CREATE INDEX IF NOT EXISTS idx_user_achievements_user_id ON user_achievements(user_id);
+CREATE INDEX IF NOT EXISTS idx_user_achievements_achievement_id ON user_achievements(achievement_id);
+
+-- 预置成就数据
+INSERT INTO achievements (name, description, achievement_type, requirement_value, icon_key) VALUES
+('初次尝试', '完成第1次运动记录', 'total_records', 1, 'first_step'),
+('坚持一周', '连续7天打卡运动', 'consecutive_days', 7, 'week_streak'),
+('半月达人', '连续14天打卡运动', 'consecutive_days', 14, 'half_month'),
+('月度战士', '连续30天打卡运动', 'consecutive_days', 30, 'month_warrior'),
+('百次记录', '累计完成100次运动记录', 'total_records', 100, 'hundred_records'),
+('千次记录', '累计完成1000次运动记录', 'total_records', 1000, 'thousand_records'),
+('运动入门', '累计运动时长达到10小时', 'total_duration', 600, 'beginner'),
+('运动达人', '累计运动时长达到100小时', 'total_duration', 6000, 'expert'),
+('运动大师', '累计运动时长达到500小时', 'total_duration', 30000, 'master'),
+('运动传奇', '累计运动时长达到1000小时', 'total_duration', 60000, 'legend'),
+('初定目标', '完成第1个运动目标', 'completed_goals', 1, 'first_goal'),
+('目标达人', '完成10个运动目标', 'completed_goals', 10, 'goal_master'),
+('目标大师', '完成50个运动目标', 'completed_goals', 50, 'goal_legend');

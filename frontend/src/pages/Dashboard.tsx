@@ -11,25 +11,31 @@ import {
   Pie,
   Cell,
 } from 'recharts'
-import { Calendar, Clock, Activity, TrendingUp } from 'lucide-react'
+import { Calendar, Clock, Activity, TrendingUp, Target } from 'lucide-react'
 import dayjs from 'dayjs'
-import { statsApi } from '@/services/api'
-import { DashboardStats } from '@/types'
+import { statsApi, goalsApi } from '@/services/api'
+import { DashboardStats, WeeklyGoalProgress, GoalProgressItem, GOAL_TYPE_LABELS } from '@/types'
 
 const COLORS = ['#0ea5e9', '#ef4444', '#22c55e']
 
 const Dashboard: React.FC = () => {
   const [stats, setStats] = useState<DashboardStats | null>(null)
+  const [goalProgress, setGoalProgress] = useState<WeeklyGoalProgress | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetchStats()
+    fetchAllData()
   }, [])
 
-  const fetchStats = async () => {
+  const fetchAllData = async () => {
     try {
-      const response = await statsApi.getDashboard()
-      setStats(response.data)
+      setLoading(true)
+      const [statsResponse, goalsResponse] = await Promise.all([
+        statsApi.getDashboard(),
+        goalsApi.getWeeklyProgress().catch(() => ({ data: null })),
+      ])
+      setStats(statsResponse.data)
+      setGoalProgress(goalsResponse.data)
     } catch (error) {
       console.error('Failed to fetch stats:', error)
     } finally {
@@ -78,7 +84,7 @@ const Dashboard: React.FC = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="card">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center">
@@ -140,6 +146,21 @@ const Dashboard: React.FC = () => {
               <p className="text-2xl font-bold text-gray-900">
                 {stats.category_duration.data.filter((c) => c.duration_minutes > 0).length}
                 <span className="text-sm font-normal text-gray-500 ml-1">类</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-accent-100 rounded-xl flex items-center justify-center">
+              <Target className="w-6 h-6 text-accent-600" />
+            </div>
+            <div>
+              <p className="text-sm text-gray-500">本周目标进度</p>
+              <p className="text-2xl font-bold text-gray-900">
+                {goalProgress?.total_progress_percentage ?? 0}
+                <span className="text-sm font-normal text-gray-500 ml-1">%</span>
               </p>
             </div>
           </div>

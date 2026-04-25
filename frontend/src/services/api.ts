@@ -93,4 +93,24 @@ export const statsApi = {
     api.get('/stats/dashboard'),
 }
 
+export const goalsApi = {
+  getAll: (status?: string) =>
+    api.get('/goals/', { params: { status } }),
+  getById: (id: number) =>
+    api.get(`/goals/${id}`),
+  create: (data: { goal_type: string; target_value: number; start_date: string; end_date: string }) =>
+    api.post('/goals/', data),
+  delete: (id: number) =>
+    api.delete(`/goals/${id}`),
+  getWeeklyProgress: () =>
+    api.get('/goals/weekly-progress'),
+}
+
+export const achievementsApi = {
+  getAll: () =>
+    api.get('/achievements/'),
+  getUnlocked: () =>
+    api.get('/achievements/unlocked'),
+}
+
 export default api
