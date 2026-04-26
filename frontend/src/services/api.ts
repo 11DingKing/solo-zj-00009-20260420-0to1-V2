@@ -94,8 +94,8 @@ export const statsApi = {
 }
 
 export const goalsApi = {
-  getAll: (status?: string) =>
-    api.get('/goals/', { params: { status } }),
+  getAll: (params?: { status?: string }) =>
+    api.get('/goals/', { params }),
   getById: (id: number) =>
     api.get(`/goals/${id}`),
   create: (data: { goal_type: string; target_value: number; start_date: string; end_date: string }) =>

@@ -11,14 +11,16 @@ import {
   Pie,
   Cell,
 } from 'recharts'
-import { Calendar, Clock, Activity, TrendingUp, Target } from 'lucide-react'
+import { Calendar, Clock, Activity, TrendingUp, Target, ChevronRight } from 'lucide-react'
 import dayjs from 'dayjs'
 import { statsApi, goalsApi } from '@/services/api'
-import { DashboardStats, WeeklyGoalProgress, GoalProgressItem, GOAL_TYPE_LABELS } from '@/types'
+import { DashboardStats, WeeklyGoalProgress, GoalProgressItem, GOAL_TYPE_LABELS, GoalType } from '@/types'
+import { useNavigate } from 'react-router-dom'
 
 const COLORS = ['#0ea5e9', '#ef4444', '#22c55e']
 
 const Dashboard: React.FC = () => {
+  const navigate = useNavigate()
   const [stats, setStats] = useState<DashboardStats | null>(null)
   const [goalProgress, setGoalProgress] = useState<WeeklyGoalProgress | null>(null)
   const [loading, setLoading] = useState(true)
@@ -151,19 +153,42 @@ const Dashboard: React.FC = () => {
           </div>
         </div>
 
-        <div className="card">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-accent-100 rounded-xl flex items-center justify-center">
-              <Target className="w-6 h-6 text-accent-600" />
+        <div
+          className="card cursor-pointer hover:shadow-md transition-shadow"
+          onClick={() => navigate('/goals')}
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 bg-accent-100 rounded-xl flex items-center justify-center">
+                <Target className="w-6 h-6 text-accent-600" />
+              </div>
+              <div>
+                <p className="text-sm text-gray-500">本周目标进度</p>
+                <p className="text-2xl font-bold text-gray-900">
+                  {goalProgress?.total_progress_percentage ?? 0}
+                  <span className="text-sm font-normal text-gray-500 ml-1">%</span>
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-sm text-gray-500">本周目标进度</p>
-              <p className="text-2xl font-bold text-gray-900">
-                {goalProgress?.total_progress_percentage ?? 0}
-                <span className="text-sm font-normal text-gray-500 ml-1">%</span>
-              </p>
-            </div>
+            <ChevronRight className="w-5 h-5 text-gray-400" />
           </div>
+          {goalProgress?.in_progress_goals && goalProgress.in_progress_goals.length > 0 && (
+            <div className="mt-3 pt-3 border-t border-gray-100 space-y-2">
+              {goalProgress.in_progress_goals.slice(0, 3).map((item: GoalProgressItem) => {
+                const typeLabel = GOAL_TYPE_LABELS[item.goal_type as GoalType]
+                return (
+                  <div key={item.goal_id} className="flex items-center justify-between text-sm">
+                    <span className="text-gray-600 truncate mr-2">
+                      {typeLabel?.label || item.goal_type}
+                    </span>
+                    <span className="font-medium text-gray-900">
+                      {item.current_progress}/{item.target_value} {typeLabel?.unit || ''}
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          )}
         </div>
       </div>
 
